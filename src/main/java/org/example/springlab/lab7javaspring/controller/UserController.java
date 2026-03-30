@@ -22,8 +22,6 @@ public class UserController {
     private final BCryptPasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-
-
     @PostMapping("/register")
     public ResponseEntity<String> register(@RequestBody User user) {
         if (userRepository.findByUserName(user.getUserName()).isPresent()) {

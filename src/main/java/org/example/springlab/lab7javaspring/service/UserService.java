@@ -4,6 +4,7 @@ import org.example.springlab.lab7javaspring.entity.User;
 import org.example.springlab.lab7javaspring.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StopWatch;
 
 import java.util.Random;
 
@@ -20,17 +21,21 @@ public class UserService {
         this.emailService = emailService;
     }
 
-    public User register(User user) {
-
+    public void register(User user) {
         String code = String.format("%06d", new Random().nextInt(1000000));
 
         user.setVerificationCode(code);
         user.setEnabled(false);
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        User savedUser = userRepository.save(user);
+        userRepository.save(user);
+
+        StopWatch timer = new StopWatch();
+        timer.start("таймер вне метода");
 
         emailService.sendSimpleEmail(user.getEmail(), "Код подтверждения", "Ваш код: " + code);
-        return savedUser;
+
+        timer.stop();
+        System.out.println(timer.prettyPrint());
     }
 }
